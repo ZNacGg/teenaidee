@@ -350,7 +350,7 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         {/* ---------- Calendar ---------- */}
-        <Card className="p-4 sm:p-6">
+        <Card className="-mx-2 px-2.5 py-4 sm:mx-0 sm:p-6">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="inline-flex rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
               <button

@@ -67,7 +67,7 @@ export function CalendarHeatmap({
       {months.map((month) => (
         <div key={month.key}>
           <h3 className="mb-3 px-1 text-base font-bold text-slate-800 sm:text-lg dark:text-slate-200">{month.label}</h3>
-          <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2.5">
             {THAI_WEEKDAYS_MIN.map((d, i) => (
               <div
                 key={d}
@@ -89,7 +89,7 @@ export function CalendarHeatmap({
                 return (
                   <div
                     key={date}
-                    className="flex min-h-[64px] items-center justify-center rounded-2xl text-sm text-slate-300 sm:min-h-[92px] lg:min-h-[112px] dark:text-slate-700"
+                    className="flex min-h-[60px] items-center justify-center rounded-xl text-sm text-slate-300 sm:min-h-[92px] sm:rounded-2xl lg:min-h-[112px] dark:text-slate-700"
                   >
                     {day}
                   </div>
@@ -124,18 +124,18 @@ export function CalendarHeatmap({
                     onClick={() => onDayClick(date)}
                     aria-label={label}
                     title={mode === "group" ? `${label} — คลิกเพื่อดูรายละเอียด` : `${label} — คลิกเพื่อสลับสถานะ`}
-                    className={`relative flex min-h-[64px] w-full flex-col items-center justify-center gap-1 rounded-2xl p-1.5 transition select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 sm:min-h-[92px] sm:gap-1.5 sm:p-2.5 lg:min-h-[112px] lg:p-3 ${cellCls} ${
+                    className={`relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 transition select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 sm:min-h-[92px] sm:gap-1.5 sm:rounded-2xl sm:p-2.5 lg:min-h-[112px] lg:p-3 ${cellCls} ${
                       isConfirmed
                         ? "ring-2 ring-indigo-500 ring-offset-2 ring-offset-white dark:ring-indigo-400 dark:ring-offset-slate-900"
                         : ""
                     } ${isPast ? "opacity-55" : ""}`}
                   >
-                    <span className="text-base leading-none font-bold sm:text-xl lg:text-2xl">{day}</span>
+                    <span className="text-sm leading-none font-bold sm:text-xl lg:text-2xl">{day}</span>
 
                     {mode === "group" ? (
                       <>
                         {available + maybe > 0 ? (
-                          <span className="text-[11px] leading-none font-semibold opacity-95 sm:text-xs">
+                          <span className="text-[10px] leading-none font-semibold whitespace-nowrap opacity-95 sm:text-xs">
                             <span className="hidden sm:inline">ว่าง </span>
                             {available}/{memberCount}
                           </span>
@@ -175,7 +175,7 @@ export function CalendarHeatmap({
                             <span className="hidden sm:inline">{STATUS_META[mine!].short}</span>
                           </span>
                         ) : (
-                          <span className="text-[10px] leading-none text-slate-400 sm:text-xs">แตะเพื่อเลือก</span>
+                          <span className="hidden text-xs leading-none text-slate-400 sm:inline">แตะเพื่อเลือก</span>
                         )}
                       </>
                     )}
@@ -195,7 +195,7 @@ export function CalendarHeatmap({
                       }}
                       title={`ดูรายละเอียดวันที่ ${day} (ว่าง ${available}/${memberCount} คน)`}
                       aria-label={`ดูรายละเอียดวันที่ ${date}`}
-                      className={`absolute top-1 right-1 inline-flex items-center gap-0.5 rounded-lg px-1 py-0.5 text-[10px] font-semibold transition sm:top-1.5 sm:right-1.5 sm:px-1.5 ${
+                      className={`absolute top-0.5 right-0.5 inline-flex items-center gap-0.5 rounded-md p-0.5 text-[10px] font-semibold transition sm:top-1.5 sm:right-1.5 sm:rounded-lg sm:px-1.5 sm:py-0.5 ${
                         mine
                           ? "bg-black/15 text-current hover:bg-black/25"
                           : "bg-slate-100 text-slate-500 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-indigo-500/20 dark:hover:text-indigo-300"
