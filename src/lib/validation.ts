@@ -23,6 +23,7 @@ export const dateKeySchema = z.string().refine(isValidDateKey, "รูปแบ�
 
 export const joinCodeSchema = z
   .string()
+  .trim()
   .min(4, "รหัสเข้าร่วมต้องมีอย่างน้อย 4 ตัวอักษร")
   .max(64, "รหัสเข้าร่วมยาวได้ไม่เกิน 64 ตัวอักษร");
 
@@ -77,16 +78,10 @@ export const createGroupSchema = z
     if (err) ctx.addIssue({ code: "custom", message: err, path: ["dateRangeEnd"] });
   });
 
-export const joinGroupSchema = z
-  .object({
-    groupId: z.string().min(1).max(64).optional(),
-    groupName: z.string().trim().min(1, "กรุณากรอกชื่อกลุ่ม").max(60).optional(),
-    joinCode: z.string().min(1, "กรุณากรอกรหัสเข้าร่วม").max(64, "รหัสเข้าร่วมไม่ถูกต้อง"),
-  })
-  .refine((d) => Boolean(d.groupId || d.groupName), {
-    message: "กรุณาระบุชื่อกลุ่ม",
-    path: ["groupName"],
-  });
+export const joinGroupSchema = z.object({
+  groupId: z.string().min(1).max(64).optional(),
+  joinCode: z.string().trim().min(1, "กรุณากรอกรหัสเข้าร่วม").max(64, "รหัสเข้าร่วมไม่ถูกต้อง"),
+});
 
 export const updateGroupSchema = z
   .object({
