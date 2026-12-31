@@ -1,6 +1,7 @@
 // Session: JWT (HS256) ที่เซ็นด้วย jose และเก็บใน HTTP-only cookie — ใช้ฝั่ง server เท่านั้น
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { prisma } from "./prisma";
 import type { PublicUser } from "./types";
 
@@ -47,7 +48,7 @@ export async function clearSessionCookie(): Promise<void> {
   });
 }
 
-export async function getSessionUserId(): Promise<string | null> {
+export const getSessionUserId = cache(async (): Promise<string | null> => {
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;
   if (!token) return null;
@@ -57,7 +58,7 @@ export async function getSessionUserId(): Promise<string | null> {
   } catch {
     return null;
   }
-}
+});
 
 export const publicUserSelect = {
   id: true,
@@ -66,8 +67,8 @@ export const publicUserSelect = {
   avatarColor: true,
 } as const;
 
-export async function getCurrentUser(): Promise<PublicUser | null> {
+export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
   const userId = await getSessionUserId();
   if (!userId) return null;
   return prisma.user.findUnique({ where: { id: userId }, select: publicUserSelect });
-}
+});

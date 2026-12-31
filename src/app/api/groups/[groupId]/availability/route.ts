@@ -1,6 +1,7 @@
-import { ApiError, json, parseBody, requireMembership, requireUser, withErrors } from "@/lib/api";
+import { ApiError, json, parseBody, requireMembership, withErrors } from "@/lib/api";
 import { dateKeyToUTC, toDateKey } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
+import { getSessionUserId } from "@/lib/session";
 import { availabilitySchema } from "@/lib/validation";
 
 type Ctx = { params: Promise<{ groupId: string }> };
@@ -13,8 +14,9 @@ type Ctx = { params: Promise<{ groupId: string }> };
  */
 export const PUT = withErrors<Ctx>(async (req, { params }) => {
   const { groupId } = await params;
-  const user = await requireUser();
-  const { group } = await requireMembership(groupId, user.id);
+  const userId = await getSessionUserId();
+  if (!userId) throw new ApiError(401, "กรุณาเข้าสู่ระบบก่อน");
+  const { group } = await requireMembership(groupId, userId);
   if (group.isLocked) throw new ApiError(409, "กลุ่มนี้ปิดรับโหวตแล้ว");
 
   const { entries } = await parseBody(req, availabilitySchema);
@@ -30,11 +32,11 @@ export const PUT = withErrors<Ctx>(async (req, { params }) => {
   await prisma.$transaction(
     [...byDate.values()].map((e) => {
       const where = {
-        groupId_userId_targetDate: { groupId, userId: user.id, targetDate: dateKeyToUTC(e.date) },
+        groupId_userId_targetDate: { groupId, userId, targetDate: dateKeyToUTC(e.date) },
       };
       if (e.status === null) {
         return prisma.availability.deleteMany({
-          where: { groupId, userId: user.id, targetDate: dateKeyToUTC(e.date) },
+          where: { groupId, userId, targetDate: dateKeyToUTC(e.date) },
         });
       }
       const note = e.note === undefined ? undefined : e.note || null;
@@ -42,7 +44,7 @@ export const PUT = withErrors<Ctx>(async (req, { params }) => {
         where,
         create: {
           groupId,
-          userId: user.id,
+          userId,
           targetDate: dateKeyToUTC(e.date),
           status: e.status,
           note: note ?? null,
@@ -52,17 +54,5 @@ export const PUT = withErrors<Ctx>(async (req, { params }) => {
     }),
   );
 
-  const mine = await prisma.availability.findMany({
-    where: { groupId, userId: user.id },
-    orderBy: { targetDate: "asc" },
-  });
-
-  return json({
-    availabilities: mine.map((a) => ({
-      userId: a.userId,
-      date: toDateKey(a.targetDate),
-      status: a.status,
-      note: a.note,
-    })),
-  });
+  return json({ ok: true });
 });

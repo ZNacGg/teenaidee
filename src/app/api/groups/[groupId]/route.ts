@@ -4,16 +4,21 @@ import { dateKeyToUTC, toDateKey } from "@/lib/dates";
 import { getGroupDetail } from "@/lib/group-data";
 import { hashJoinCode, normalizeJoinCode } from "@/lib/join-code";
 import { prisma } from "@/lib/prisma";
+import { getSessionUserId } from "@/lib/session";
 import { updateGroupSchema, validateDateRange } from "@/lib/validation";
 
 type Ctx = { params: Promise<{ groupId: string }> };
 
 export const GET = withErrors<Ctx>(async (_req, { params }) => {
   const { groupId } = await params;
-  const user = await requireUser();
-  await requireMembership(groupId, user.id);
-  const group = await getGroupDetail(groupId, user.id);
-  if (!group) throw new ApiError(404, "ไม่พบกลุ่มนี้");
+  const userId = await getSessionUserId();
+  if (!userId) throw new ApiError(401, "กรุณาเข้าสู่ระบบก่อน");
+  const group = await getGroupDetail(groupId, userId);
+  if (!group) {
+    const exists = await prisma.group.count({ where: { id: groupId } });
+    if (!exists) throw new ApiError(404, "ไม่พบกลุ่มนี้");
+    throw new ApiError(403, "คุณไม่ได้เป็นสมาชิกของกลุ่มนี้");
+  }
   return json({ group });
 });
 

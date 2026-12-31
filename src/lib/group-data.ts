@@ -11,19 +11,21 @@ export async function getGroupDetail(groupId: string, userId: string): Promise<G
         include: { user: { select: { id: true, username: true, displayName: true, avatarColor: true } } },
         orderBy: { joinedAt: "asc" },
       },
+      availabilities: {
+        orderBy: { targetDate: "asc" },
+      },
     },
   });
   if (!group) return null;
   const me = group.members.find((m) => m.userId === userId);
   if (!me) return null;
 
-  const availabilities = await prisma.availability.findMany({
-    where: {
-      groupId,
-      targetDate: { gte: group.dateRangeStart, lte: group.dateRangeEnd },
-      userId: { in: group.members.map((m) => m.userId) },
-    },
-    orderBy: { targetDate: "asc" },
+  const memberIds = new Set(group.members.map((m) => m.userId));
+  const startMs = group.dateRangeStart.getTime();
+  const endMs = group.dateRangeEnd.getTime();
+  const availabilities = group.availabilities.filter((a) => {
+    const t = a.targetDate.getTime();
+    return memberIds.has(a.userId) && t >= startMs && t <= endMs;
   });
 
   return {
