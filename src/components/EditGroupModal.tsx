@@ -83,12 +83,25 @@ export function EditGroupModal({
             onChange={(e) => setDescription(e.target.value)}
           />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
           <Field label="ตั้งแต่วันที่" htmlFor="eg-start">
-            <input id="eg-start" type="date" className={inputClass} value={start} onChange={(e) => setStart(e.target.value)} />
+            <input
+              id="eg-start"
+              type="date"
+              className={`${inputClass} min-w-0 max-w-full`}
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+            />
           </Field>
           <Field label="ถึงวันที่" htmlFor="eg-end">
-            <input id="eg-end" type="date" className={inputClass} value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
+            <input
+              id="eg-end"
+              type="date"
+              className={`${inputClass} min-w-0 max-w-full`}
+              value={end}
+              min={start}
+              onChange={(e) => setEnd(e.target.value)}
+            />
           </Field>
         </div>
         {isValidDateKey(start) && isValidDateKey(end) && diffDays(start, end) >= 0 && (

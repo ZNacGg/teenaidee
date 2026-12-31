@@ -138,15 +138,21 @@ export function CreateGroupModal({ onClose, onCreated }: { onClose: () => void; 
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <Field label="ตั้งแต่วันที่" htmlFor="cg-start">
-              <input id="cg-start" type="date" className={inputClass} value={start} onChange={(e) => setStart(e.target.value)} />
+              <input
+                id="cg-start"
+                type="date"
+                className={`${inputClass} min-w-0 max-w-full`}
+                value={start}
+                onChange={(e) => setStart(e.target.value)}
+              />
             </Field>
             <Field label="ถึงวันที่" htmlFor="cg-end">
               <input
                 id="cg-end"
                 type="date"
-                className={inputClass}
+                className={`${inputClass} min-w-0 max-w-full`}
                 value={end}
                 min={start}
                 onChange={(e) => setEnd(e.target.value)}
