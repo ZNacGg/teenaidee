@@ -39,6 +39,7 @@ model Group {
   name           String
   description    String?
   joinCodeHash   String
+  joinCodeLookup String?   @unique
   leaderId       String
   dateRangeStart DateTime
   dateRangeEnd   DateTime

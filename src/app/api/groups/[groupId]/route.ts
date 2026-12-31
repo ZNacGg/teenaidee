@@ -1,8 +1,8 @@
-import bcrypt from "bcryptjs";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { ApiError, json, parseBody, requireMembership, requireUser, withErrors } from "@/lib/api";
 import { dateKeyToUTC, toDateKey } from "@/lib/dates";
 import { getGroupDetail } from "@/lib/group-data";
+import { hashJoinCode } from "@/lib/join-code";
 import { prisma } from "@/lib/prisma";
 import { updateGroupSchema, validateDateRange } from "@/lib/validation";
 
@@ -39,7 +39,11 @@ export const PATCH = withErrors<Ctx>(async (req, { params }) => {
     data.dateRangeStart = dateKeyToUTC(start);
     data.dateRangeEnd = dateKeyToUTC(end);
   }
-  if (body.joinCode !== undefined) data.joinCodeHash = await bcrypt.hash(body.joinCode, 10);
+  if (body.joinCode !== undefined) {
+    const { joinCodeHash, joinCodeLookup } = await hashJoinCode(body.joinCode);
+    data.joinCodeHash = joinCodeHash;
+    data.joinCodeLookup = joinCodeLookup;
+  }
   if (body.isLocked !== undefined) data.isLocked = body.isLocked;
 
   if (body.confirmedDate !== undefined) {
@@ -53,18 +57,25 @@ export const PATCH = withErrors<Ctx>(async (req, { params }) => {
     if (confirmed < start || confirmed > end) data.confirmedDate = null;
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.group.update({ where: { id: groupId }, data });
-    if (rangeChanged) {
-      // ลบข้อมูลวันว่างที่อยู่นอกช่วงวันที่ใหม่
-      await tx.availability.deleteMany({
-        where: {
-          groupId,
-          OR: [{ targetDate: { lt: dateKeyToUTC(start) } }, { targetDate: { gt: dateKeyToUTC(end) } }],
-        },
-      });
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.group.update({ where: { id: groupId }, data });
+      if (rangeChanged) {
+        // ลบข้อมูลวันว่างที่อยู่นอกช่วงวันที่ใหม่
+        await tx.availability.deleteMany({
+          where: {
+            groupId,
+            OR: [{ targetDate: { lt: dateKeyToUTC(start) } }, { targetDate: { gt: dateKeyToUTC(end) } }],
+          },
+        });
+      }
+    });
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      throw new ApiError(409, "รหัสเข้าร่วมนี้ถูกใช้โดยกลุ่มอื่นแล้ว กรุณาเปลี่ยนรหัสใหม่");
     }
-  });
+    throw err;
+  }
 
   const updated = await getGroupDetail(groupId, user.id);
   return json({ group: updated });
