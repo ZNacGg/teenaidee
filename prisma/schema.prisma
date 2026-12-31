@@ -1,0 +1,82 @@
+// TeeNaiDee — Prisma schema
+// เปลี่ยน provider เป็น "postgresql" หรือ "mysql" ได้ในอนาคต
+// (หมายเหตุ: SQLite ไม่รองรับ enum แบบ native แต่ Prisma 6 จำลองให้อัตโนมัติ)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MemberRole {
+  LEADER
+  MEMBER
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+  MAYBE
+}
+
+model User {
+  id          String   @id @default(uuid())
+  username    String   @unique
+  displayName String
+  avatarColor String
+  createdAt   DateTime @default(now())
+
+  ledGroups      Group[]        @relation("GroupLeader")
+  memberships    GroupMember[]
+  availabilities Availability[]
+}
+
+model Group {
+  id             String    @id @default(uuid())
+  name           String
+  description    String?
+  joinCodeHash   String
+  leaderId       String
+  dateRangeStart DateTime
+  dateRangeEnd   DateTime
+  confirmedDate  DateTime?
+  isLocked       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+
+  leader         User           @relation("GroupLeader", fields: [leaderId], references: [id])
+  members        GroupMember[]
+  availabilities Availability[]
+
+  @@index([name])
+}
+
+model GroupMember {
+  id       String     @id @default(uuid())
+  groupId  String
+  userId   String
+  role     MemberRole @default(MEMBER)
+  joinedAt DateTime   @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+}
+
+model Availability {
+  id         String             @id @default(uuid())
+  groupId    String
+  userId     String
+  targetDate DateTime
+  status     AvailabilityStatus
+  note       String?
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId, targetDate])
+  @@index([groupId, targetDate])
+}

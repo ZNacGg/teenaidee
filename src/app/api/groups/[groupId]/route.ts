@@ -1,0 +1,71 @@
+import bcrypt from "bcryptjs";
+import type { Prisma } from "@prisma/client";
+import { ApiError, json, parseBody, requireMembership, requireUser, withErrors } from "@/lib/api";
+import { dateKeyToUTC, toDateKey } from "@/lib/dates";
+import { getGroupDetail } from "@/lib/group-data";
+import { prisma } from "@/lib/prisma";
+import { updateGroupSchema, validateDateRange } from "@/lib/validation";
+
+type Ctx = { params: Promise<{ groupId: string }> };
+
+export const GET = withErrors<Ctx>(async (_req, { params }) => {
+  const { groupId } = await params;
+  const user = await requireUser();
+  await requireMembership(groupId, user.id);
+  const group = await getGroupDetail(groupId, user.id);
+  if (!group) throw new ApiError(404, "ไม่พบกลุ่มนี้");
+  return json({ group });
+});
+
+/** แก้ไขรายละเอียดกลุ่ม / ล็อกวันนัด — เฉพาะ LEADER */
+export const PATCH = withErrors<Ctx>(async (req, { params }) => {
+  const { groupId } = await params;
+  const user = await requireUser();
+  const { group } = await requireMembership(groupId, user.id, { requireLeader: true });
+  const body = await parseBody(req, updateGroupSchema);
+
+  const start = body.dateRangeStart ?? toDateKey(group.dateRangeStart);
+  const end = body.dateRangeEnd ?? toDateKey(group.dateRangeEnd);
+  const rangeChanged = body.dateRangeStart !== undefined || body.dateRangeEnd !== undefined;
+  if (rangeChanged) {
+    const err = validateDateRange(start, end);
+    if (err) throw new ApiError(400, err);
+  }
+
+  const data: Prisma.GroupUpdateInput = {};
+  if (body.name !== undefined) data.name = body.name;
+  if (body.description !== undefined) data.description = body.description || null;
+  if (rangeChanged) {
+    data.dateRangeStart = dateKeyToUTC(start);
+    data.dateRangeEnd = dateKeyToUTC(end);
+  }
+  if (body.joinCode !== undefined) data.joinCodeHash = await bcrypt.hash(body.joinCode, 10);
+  if (body.isLocked !== undefined) data.isLocked = body.isLocked;
+
+  if (body.confirmedDate !== undefined) {
+    if (body.confirmedDate !== null && (body.confirmedDate < start || body.confirmedDate > end)) {
+      throw new ApiError(400, "วันนัดต้องอยู่ในช่วงวันที่ของกลุ่ม");
+    }
+    data.confirmedDate = body.confirmedDate ? dateKeyToUTC(body.confirmedDate) : null;
+  } else if (rangeChanged && group.confirmedDate) {
+    // ถ้าวันนัดเดิมหลุดออกจากช่วงใหม่ ให้ยกเลิกวันนัด
+    const confirmed = toDateKey(group.confirmedDate);
+    if (confirmed < start || confirmed > end) data.confirmedDate = null;
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.group.update({ where: { id: groupId }, data });
+    if (rangeChanged) {
+      // ลบข้อมูลวันว่างที่อยู่นอกช่วงวันที่ใหม่
+      await tx.availability.deleteMany({
+        where: {
+          groupId,
+          OR: [{ targetDate: { lt: dateKeyToUTC(start) } }, { targetDate: { gt: dateKeyToUTC(end) } }],
+        },
+      });
+    }
+  });
+
+  const updated = await getGroupDetail(groupId, user.id);
+  return json({ group: updated });
+});
