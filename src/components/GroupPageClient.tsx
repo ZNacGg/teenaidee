@@ -5,8 +5,12 @@ import {
   CalendarRange,
   CheckCheck,
   ClipboardCopy,
+  Copy,
   Crown,
   Eraser,
+  Eye,
+  EyeOff,
+  KeyRound,
   LayoutGrid,
   Lock,
   LockOpen,
@@ -64,6 +68,7 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
   >(null);
   const [savingCount, setSavingCount] = useState(0);
   const [hasPending, setHasPending] = useState(false);
+  const [showJoinCode, setShowJoinCode] = useState(false);
 
   const today = useSyncExternalStore(noopSubscribe, localTodayKey, () => null);
   const groupId = detail.id;
@@ -247,7 +252,8 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
 
   const shareInvite = async () => {
     const url = `${window.location.origin}/groups/${groupId}`;
-    const text = `มาลงวันว่าง “${detail.name}” กันใน ตี้ไหนดี: ${url}\n(ขอรหัสเข้าร่วมจากหัวหน้ากลุ่มนะ)`;
+    const codeLine = detail.joinCode ? `\nรหัสเข้าร่วม: ${detail.joinCode}` : "\n(ขอรหัสเข้าร่วมจากหัวหน้ากลุ่มนะ)";
+    const text = `มาลงวันว่าง “${detail.name}” กันใน ตี้ไหนดี: ${url}${codeLine}`;
     if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
       try {
         await navigator.share({ title: detail.name, text, url });
@@ -256,7 +262,13 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
         /* ผู้ใช้กดยกเลิก → fallback คัดลอก */
       }
     }
-    if (await copyText(text)) toast.success("คัดลอกลิงก์เชิญแล้ว อย่าลืมบอกรหัสเข้าร่วมให้เพื่อนด้วยนะ");
+    if (await copyText(text)) toast.success(detail.joinCode ? "คัดลอกลิงก์เชิญพร้อมรหัสแล้ว" : "คัดลอกลิงก์เชิญแล้ว อย่าลืมบอกรหัสเข้าร่วมให้เพื่อนด้วยนะ");
+    else toast.error("คัดลอกไม่สำเร็จ");
+  };
+
+  const copyJoinCode = async () => {
+    if (!detail.joinCode) return;
+    if (await copyText(detail.joinCode)) toast.success("คัดลอกรหัสเข้าร่วมแล้ว");
     else toast.error("คัดลอกไม่สำเร็จ");
   };
 
@@ -287,6 +299,41 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
                 <CalendarRange className="size-4" /> {formatThaiRange(detail.dateRangeStart, detail.dateRangeEnd)} ·{" "}
                 {allDates.length} วัน
               </p>
+              {detail.joinCode ? (
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-sm backdrop-blur dark:border-slate-700/80 dark:bg-slate-900/70">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <KeyRound className="size-3.5" /> รหัสเข้ากลุ่ม:
+                  </span>
+                  <span className="font-mono text-sm font-bold tracking-wider text-slate-800 select-all dark:text-slate-100">
+                    {showJoinCode ? detail.joinCode : "•".repeat(Math.max(6, detail.joinCode.length))}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowJoinCode((v) => !v)}
+                    className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-medium text-slate-600 transition hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
+                    aria-label={showJoinCode ? "ซ่อนรหัสเข้ากลุ่ม" : "แสดงรหัสเข้ากลุ่ม"}
+                    title={showJoinCode ? "ซ่อนรหัส" : "แสดงรหัส"}
+                  >
+                    {showJoinCode ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                    <span>{showJoinCode ? "ซ่อน" : "แสดง"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={copyJoinCode}
+                    className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-medium text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/15"
+                    aria-label="คัดลอกรหัสเข้ากลุ่ม"
+                    title="คัดลอกรหัส"
+                  >
+                    <Copy className="size-3.5" />
+                    <span>คัดลอก</span>
+                  </button>
+                </div>
+              ) : isLeader ? (
+                <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  <KeyRound className="size-3.5" />
+                  กลุ่มนี้สร้างก่อนเปิดใช้การแสดงรหัส — กด “แก้ไขกลุ่ม” เพื่อตั้งรหัสใหม่ให้แสดงที่นี่ได้
+                </p>
+              ) : null}
             </div>
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:justify-end">
               <Button variant="secondary" size="sm" onClick={shareInvite}>

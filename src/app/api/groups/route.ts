@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { ApiError, json, parseBody, requireUser, withErrors } from "@/lib/api";
 import { dateKeyToUTC } from "@/lib/dates";
 import { listUserGroups } from "@/lib/group-data";
-import { hashJoinCode } from "@/lib/join-code";
+import { hashJoinCode, normalizeJoinCode } from "@/lib/join-code";
 import { prisma } from "@/lib/prisma";
 import { createGroupSchema } from "@/lib/validation";
 
@@ -22,6 +22,7 @@ export const POST = withErrors(async (req) => {
       data: {
         name: body.name,
         description: body.description || null,
+        joinCode: normalizeJoinCode(body.joinCode),
         joinCodeHash,
         joinCodeLookup,
         leaderId: user.id,

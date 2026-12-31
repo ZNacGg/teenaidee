@@ -38,6 +38,7 @@ model Group {
   id             String    @id @default(uuid())
   name           String
   description    String?
+  joinCode       String?
   joinCodeHash   String
   joinCodeLookup String?   @unique
   leaderId       String

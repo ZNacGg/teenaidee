@@ -31,6 +31,7 @@ export interface GroupDetail {
   id: string;
   name: string;
   description: string | null;
+  joinCode: string | null;
   leaderId: string;
   dateRangeStart: string;
   dateRangeEnd: string;

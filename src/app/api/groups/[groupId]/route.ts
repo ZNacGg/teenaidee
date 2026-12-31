@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { ApiError, json, parseBody, requireMembership, requireUser, withErrors } from "@/lib/api";
 import { dateKeyToUTC, toDateKey } from "@/lib/dates";
 import { getGroupDetail } from "@/lib/group-data";
-import { hashJoinCode } from "@/lib/join-code";
+import { hashJoinCode, normalizeJoinCode } from "@/lib/join-code";
 import { prisma } from "@/lib/prisma";
 import { updateGroupSchema, validateDateRange } from "@/lib/validation";
 
@@ -41,6 +41,7 @@ export const PATCH = withErrors<Ctx>(async (req, { params }) => {
   }
   if (body.joinCode !== undefined) {
     const { joinCodeHash, joinCodeLookup } = await hashJoinCode(body.joinCode);
+    data.joinCode = normalizeJoinCode(body.joinCode);
     data.joinCodeHash = joinCodeHash;
     data.joinCodeLookup = joinCodeLookup;
   }

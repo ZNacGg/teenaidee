@@ -30,6 +30,7 @@ export async function getGroupDetail(groupId: string, userId: string): Promise<G
     id: group.id,
     name: group.name,
     description: group.description,
+    joinCode: group.joinCode,
     leaderId: group.leaderId,
     dateRangeStart: toDateKey(group.dateRangeStart),
     dateRangeEnd: toDateKey(group.dateRangeEnd),

@@ -162,7 +162,7 @@ export function CreateGroupModal({ onClose, onCreated }: { onClose: () => void; 
           {days > 0 && <p className="text-xs text-slate-500">เปิดให้โหวตทั้งหมด {days} วัน</p>}
         </div>
 
-        <Field label="รหัสเข้าร่วมกลุ่ม" htmlFor="cg-code" hint="ส่งรหัสนี้ให้เพื่อนพร้อมลิงก์เชิญ (ระบบเก็บแบบเข้ารหัส จะดูย้อนหลังไม่ได้ — จดไว้ด้วยนะ)">
+        <Field label="รหัสเข้าร่วมกลุ่ม" htmlFor="cg-code" hint="ส่งรหัสนี้ให้เพื่อนพร้อมลิงก์เชิญ สามารถดูหรือซ่อน/แสดงย้อนหลังได้ในหน้ากลุ่ม">
           <div className="flex gap-2">
             <div className="relative flex-1">
               <input
