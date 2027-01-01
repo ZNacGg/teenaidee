@@ -86,3 +86,12 @@ export const PATCH = withErrors<Ctx>(async (req, { params }) => {
   const updated = await getGroupDetail(groupId, user.id);
   return json({ group: updated });
 });
+
+/** ลบกลุ่ม — เฉพาะ LEADER (GroupMember และ Availability ถูกลบแบบ cascade) */
+export const DELETE = withErrors<Ctx>(async (_req, { params }) => {
+  const { groupId } = await params;
+  const user = await requireUser();
+  await requireMembership(groupId, user.id, { requireLeader: true });
+  await prisma.group.delete({ where: { id: groupId } });
+  return json({ ok: true });
+});

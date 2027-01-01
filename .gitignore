@@ -44,3 +44,9 @@ prisma/*.db-journal
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 9arm agent notes & backups
+.agent-notes/
+.agent/backups-9arm-*/
+.agent/
+

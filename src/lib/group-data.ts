@@ -100,7 +100,7 @@ export async function listUserGroups(userId: string): Promise<GroupSummary[]> {
 
 export async function searchGroups(query: string, userId: string): Promise<GroupSearchResult[]> {
   const groups = await prisma.group.findMany({
-    where: { name: { contains: query } },
+    where: { name: { contains: query, mode: "insensitive" } },
     include: {
       leader: { select: { displayName: true } },
       _count: { select: { members: true } },

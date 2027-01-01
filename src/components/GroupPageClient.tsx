@@ -17,6 +17,7 @@ import {
   MousePointerClick,
   Pencil,
   Share2,
+  Trash2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -64,7 +65,12 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
   const [mode, setMode] = useState<CalendarMode>("group");
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [dialog, setDialog] = useState<
-    { type: "edit" } | { type: "remove"; member: GroupMemberInfo } | { type: "leave" } | { type: "clear" } | null
+    | { type: "edit" }
+    | { type: "remove"; member: GroupMemberInfo }
+    | { type: "leave" }
+    | { type: "clear" }
+    | { type: "delete" }
+    | null
   >(null);
   const [savingCount, setSavingCount] = useState(0);
   const [hasPending, setHasPending] = useState(false);
@@ -360,6 +366,14 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
                     {detail.isLocked ? <LockOpen className="size-4" /> : <Lock className="size-4" />}
                     {detail.isLocked ? "เปิดโหวต" : "ปิดโหวต"}
                   </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="col-span-2 !text-rose-600 hover:!bg-rose-50 sm:col-span-1 dark:!text-rose-400 dark:hover:!bg-rose-500/10"
+                    onClick={() => setDialog({ type: "delete" })}
+                  >
+                    <Trash2 className="size-4" /> ลบกลุ่ม
+                  </Button>
                 </>
               )}
             </div>
@@ -610,6 +624,33 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
           onConfirm={async () => {
             queueChanges([...myEntries.keys()].map((date) => ({ date, status: null })));
             setDialog(null);
+          }}
+        />
+      )}
+
+      {dialog?.type === "delete" && (
+        <ConfirmDialog
+          danger
+          title="ลบกลุ่มนี้ถาวร?"
+          message={
+            <>
+              ต้องการลบกลุ่ม <b>{detail.name}</b> ใช่ไหม? สมาชิกและข้อมูลวันว่างทั้งหมดในกลุ่มนี้จะถูกลบถาวรและไม่สามารถกู้คืนได้
+            </>
+          }
+          confirmLabel="ลบกลุ่ม"
+          onClose={() => setDialog(null)}
+          onConfirm={async () => {
+            try {
+              await apiFetch(`/api/groups/${groupId}`, { method: "DELETE" });
+              pendingRef.current.clear();
+              if (timerRef.current) clearTimeout(timerRef.current);
+              setDialog(null);
+              toast.success("ลบกลุ่มเรียบร้อยแล้ว");
+              router.push("/dashboard");
+              router.refresh();
+            } catch (err) {
+              toast.error(errorMessage(err));
+            }
           }}
         />
       )}
