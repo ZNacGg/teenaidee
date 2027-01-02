@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ColorPicker } from "./ColorPicker";
 import { Avatar, Button, Field, FormError, inputClass } from "./ui";
@@ -14,7 +13,6 @@ import type { PublicUser } from "@/lib/types";
 type LoginResponse = { needsProfile: true } | { user: PublicUser; isNew: boolean };
 
 export function LoginForm({ next }: { next: string | null }) {
-  const router = useRouter();
   const toast = useToast();
   const [step, setStep] = useState<"username" | "profile">("username");
   const [username, setUsername] = useState("");
@@ -42,8 +40,7 @@ export function LoginForm({ next }: { next: string | null }) {
         return;
       }
       toast.success(res.isNew ? `ยินดีต้อนรับ ${res.user.displayName}` : `ยินดีต้อนรับกลับ ${res.user.displayName}`);
-      router.replace(next ?? "/dashboard");
-      router.refresh();
+      window.location.assign(next ?? "/dashboard");
     } catch (err) {
       setError(errorMessage(err));
       setLoading(false);

@@ -2,7 +2,6 @@
 
 import { LayoutGrid, LogOut, UserPen } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ProfileModal } from "./ProfileModal";
 import { Avatar } from "./ui";
@@ -11,7 +10,6 @@ import { apiFetch, errorMessage } from "@/lib/client-api";
 import type { PublicUser } from "@/lib/types";
 
 export function UserMenu({ user }: { user: PublicUser }) {
-  const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -35,8 +33,8 @@ export function UserMenu({ user }: { user: PublicUser }) {
     try {
       await apiFetch("/api/auth/logout", { method: "POST" });
       toast.info("ออกจากระบบแล้ว");
-      router.replace("/");
-      router.refresh();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- ล้าง Client Router Cache และ state ของบัญชีเก่าทั้งหมด
+      window.location.assign("/");
     } catch (err) {
       toast.error(errorMessage(err));
     }
