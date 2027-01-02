@@ -75,8 +75,8 @@ export function LoginForm({ next }: { next: string | null }) {
         </>
       ) : (
         <>
-          <div className="flex items-center gap-3 rounded-2xl bg-indigo-50 p-3 text-sm text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200">
-            <Sparkles className="size-5 shrink-0" />
+          <div className="flex items-center gap-3 rounded-2xl bg-[#f6f4f0] p-3.5 text-sm text-[#343433] dark:bg-[#1f1e1c] dark:text-[#e5e3de]">
+            <Sparkles className="size-4.5 shrink-0 text-[#ff5310]" />
             <p>
               ยังไม่มีบัญชี <b>@{username.trim().toLowerCase()}</b> — ตั้งชื่อเล่นและสีประจำตัวก่อนเริ่มใช้งาน
             </p>

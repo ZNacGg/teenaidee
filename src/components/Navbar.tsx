@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/session";
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-slate-50/80 backdrop-blur-lg dark:border-slate-800/70 dark:bg-slate-950/80">
+    <header className="sticky top-0 z-40 border-b border-[#f2f0ed] bg-white/85 backdrop-blur-lg dark:border-[#242321] dark:bg-[#0e0e0d]/85">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <Logo href="/dashboard" />
         <div className="flex items-center gap-1">

@@ -26,7 +26,7 @@ interface CalendarHeatmapProps {
 
 /** ระดับสีตามสัดส่วนคนที่ว่าง (เข้ม = ว่างมาก) */
 function heatClass(ratio: number): string {
-  if (ratio <= 0) return "bg-slate-100/80 text-slate-700 hover:bg-slate-200/70 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800";
+  if (ratio <= 0) return "bg-[#f6f4f0] text-[#343433] hover:bg-[#eeebe5] dark:bg-[#1e1d1b] dark:text-[#e5e3de] dark:hover:bg-[#272624]";
   if (ratio <= 0.25) return "bg-emerald-100 text-emerald-950 hover:bg-emerald-200/80 dark:bg-emerald-950 dark:text-emerald-200";
   if (ratio <= 0.5) return "bg-emerald-200 text-emerald-950 hover:bg-emerald-300/80 dark:bg-emerald-900 dark:text-emerald-100";
   if (ratio <= 0.75) return "bg-emerald-400 text-emerald-950 hover:bg-emerald-400/90 dark:bg-emerald-700 dark:text-white";
@@ -35,9 +35,9 @@ function heatClass(ratio: number): string {
 }
 
 const MINE_CLASS: Record<Status, string> = {
-  AVAILABLE: "bg-emerald-500 text-white shadow-sm shadow-emerald-500/25",
-  MAYBE: "bg-amber-400 text-amber-950 shadow-sm shadow-amber-400/25",
-  UNAVAILABLE: "bg-rose-500 text-white shadow-sm shadow-rose-500/25",
+  AVAILABLE: "bg-emerald-500 text-white shadow-sm shadow-emerald-500/20",
+  MAYBE: "bg-yellow-300 text-yellow-950 shadow-sm shadow-yellow-400/20 dark:bg-yellow-400 dark:text-[#171717]",
+  UNAVAILABLE: "bg-rose-500 text-white shadow-sm shadow-rose-500/20",
 };
 
 const MINE_ICON: Record<Status, typeof Check> = {
@@ -66,13 +66,13 @@ export function CalendarHeatmap({
     <div className="space-y-8">
       {months.map((month) => (
         <div key={month.key}>
-          <h3 className="mb-3 px-1 text-base font-bold text-slate-800 sm:text-lg dark:text-slate-200">{month.label}</h3>
+          <h3 className="mb-3 px-1 text-base font-semibold tracking-[-0.015em] text-[#171717] sm:text-lg dark:text-[#f5f4f1]">{month.label}</h3>
           <div className="grid grid-cols-7 gap-1 sm:gap-2.5">
             {THAI_WEEKDAYS_MIN.map((d, i) => (
               <div
                 key={d}
-                className={`pb-1.5 text-center text-xs font-semibold sm:text-sm ${
-                  i === 0 ? "text-rose-500" : i === 6 ? "text-indigo-500" : "text-slate-500 dark:text-slate-400"
+                className={`pb-1.5 text-center text-xs font-medium sm:text-sm ${
+                  i === 0 ? "text-rose-500" : i === 6 ? "text-[#0085ff] dark:text-[#52a3ff]" : "text-[#848281] dark:text-[#8c8a85]"
                 }`}
               >
                 <span className="sm:hidden">{d}</span>
@@ -89,7 +89,7 @@ export function CalendarHeatmap({
                 return (
                   <div
                     key={date}
-                    className="flex min-h-[60px] items-center justify-center rounded-xl text-sm text-slate-300 sm:min-h-[92px] sm:rounded-2xl lg:min-h-[112px] dark:text-slate-700"
+                    className="flex min-h-[60px] items-center justify-center rounded-xl text-sm text-[#d4d1cb] sm:min-h-[92px] sm:rounded-2xl lg:min-h-[112px] dark:text-[#3a3936]"
                   >
                     {day}
                   </div>
@@ -112,7 +112,7 @@ export function CalendarHeatmap({
                   ? heatClass(memberCount ? available / memberCount : 0)
                   : mine
                     ? MINE_CLASS[mine]
-                    : "border border-dashed border-slate-300 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200";
+                    : "border border-dashed border-[#dedbd5] bg-[#fbfaf9] text-[#343433] hover:border-[#171717] dark:border-[#32302d] dark:bg-[#141413] dark:text-[#e5e3de] dark:hover:border-[#a3a19d]";
 
               const Icon = mine ? MINE_ICON[mine] : null;
 
@@ -126,7 +126,7 @@ export function CalendarHeatmap({
                     title={mode === "group" ? `${label} — คลิกเพื่อดูรายละเอียด` : `${label} — คลิกเพื่อสลับสถานะ`}
                     className={`relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 transition select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 sm:min-h-[92px] sm:gap-1.5 sm:rounded-2xl sm:p-2.5 lg:min-h-[112px] lg:p-3 ${cellCls} ${
                       isConfirmed
-                        ? "ring-2 ring-indigo-500 ring-offset-2 ring-offset-white dark:ring-indigo-400 dark:ring-offset-slate-900"
+                        ? "ring-2 ring-[#171717] ring-offset-2 ring-offset-white dark:ring-[#f5f4f1] dark:ring-offset-[#161514]"
                         : ""
                     } ${isPast ? "opacity-55" : ""}`}
                   >
@@ -175,13 +175,13 @@ export function CalendarHeatmap({
                             <span className="hidden sm:inline">{STATUS_META[mine!].short}</span>
                           </span>
                         ) : (
-                          <span className="hidden text-xs leading-none text-slate-400 sm:inline">แตะเพื่อเลือก</span>
+                          <span className="hidden text-xs leading-none text-[#9c9994] sm:inline">แตะเพื่อเลือก</span>
                         )}
                       </>
                     )}
 
                     {isConfirmed && (
-                      <Star className="absolute -top-1.5 -left-1.5 size-4 fill-indigo-500 text-indigo-500 sm:size-5 dark:fill-indigo-400 dark:text-indigo-400" />
+                      <Star className="absolute -top-1.5 -left-1.5 size-4 fill-[#ff5310] text-[#ff5310] sm:size-5 dark:fill-[#ff6b35] dark:text-[#ff6b35]" />
                     )}
                     {isToday && <span className="absolute bottom-1.5 h-0.5 w-4 rounded-full bg-current opacity-70" />}
                   </button>
@@ -198,7 +198,7 @@ export function CalendarHeatmap({
                       className={`absolute top-0.5 right-0.5 inline-flex items-center gap-0.5 rounded-md p-0.5 text-[10px] font-semibold transition sm:top-1.5 sm:right-1.5 sm:rounded-lg sm:px-1.5 sm:py-0.5 ${
                         mine
                           ? "bg-black/15 text-current hover:bg-black/25"
-                          : "bg-slate-100 text-slate-500 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-indigo-500/20 dark:hover:text-indigo-300"
+                          : "bg-[#f6f4f0] text-[#6b6966] hover:bg-[#171717] hover:text-white dark:bg-[#242321] dark:text-[#a3a19d] dark:hover:bg-[#f5f4f1] dark:hover:text-[#171717]"
                       }`}
                     >
                       <Users className="size-3" />

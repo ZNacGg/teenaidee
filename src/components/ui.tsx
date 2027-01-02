@@ -6,17 +6,18 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "success";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-500 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:hover:bg-indigo-400",
+    "bg-[#171717] text-white hover:bg-[#2c2c2b] focus-visible:outline-[#171717] dark:bg-[#f5f4f1] dark:text-[#171717] dark:hover:bg-[#e5e3de] dark:focus-visible:outline-[#f5f4f1]",
   secondary:
-    "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800",
-  ghost: "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+    "border border-[#efeeeb] bg-[#f6f4f0] text-[#171717] hover:bg-[#eeebe5] dark:border-[#2a2927] dark:bg-[#1e1d1b] dark:text-[#f5f4f1] dark:hover:bg-[#272624]",
+  ghost:
+    "text-[#474645] hover:bg-[#f6f4f0] hover:text-[#171717] dark:text-[#a3a19d] dark:hover:bg-[#1e1d1b] dark:hover:text-[#f5f4f1]",
   danger: "bg-rose-600 text-white hover:bg-rose-500 focus-visible:outline-rose-600",
   success: "bg-emerald-600 text-white hover:bg-emerald-500 focus-visible:outline-emerald-600",
 };
 
 export function buttonClass(variant: Variant = "primary", size: "sm" | "md" = "md") {
-  return `inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
-    size === "sm" ? "h-9 px-3 text-sm" : "h-11 px-4 text-sm"
+  return `inline-flex items-center justify-center gap-2 rounded-full font-medium transition duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100 ${
+    size === "sm" ? "h-9 px-4 text-sm" : "h-11 px-5 text-[15px]"
   } ${VARIANTS[variant]}`;
 }
 
@@ -43,7 +44,7 @@ export function Button({
 }
 
 export const inputClass =
-  "block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 focus:outline-none disabled:opacity-60 sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500";
+  "block w-full rounded-2xl border border-[#e7e5e0] bg-[#fbfaf9] px-3.5 py-2.5 text-base text-[#171717] placeholder:text-[#9c9994] transition focus:border-[#171717] focus:bg-white focus:ring-4 focus:ring-[#171717]/8 focus:outline-none disabled:opacity-60 sm:text-sm dark:border-[#2a2927] dark:bg-[#141413] dark:text-[#f5f4f1] dark:placeholder:text-[#787672] dark:focus:border-[#a3a19d] dark:focus:bg-[#181816] dark:focus:ring-white/10";
 
 export function Field({
   label,
@@ -58,11 +59,11 @@ export function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-[#343433] dark:text-[#d6d4cf]">
         {label}
       </label>
       {children}
-      {hint && <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
+      {hint && <p className="text-xs text-[#848281] dark:text-[#8c8a85]">{hint}</p>}
     </div>
   );
 }
@@ -77,13 +78,18 @@ export function FormError({ message }: { message: string | null }) {
 }
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-xl bg-slate-200/80 dark:bg-slate-800 ${className}`} />;
+  return <div className={`animate-pulse rounded-2xl bg-[#f2f0ed] dark:bg-[#22211f] ${className}`} />;
 }
 
-export function Card({ className = "", children }: { className?: string; children: React.ReactNode }) {
+export function Card({
+  className = "",
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-3xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03] dark:border-slate-800 dark:bg-slate-900 ${className}`}
+      {...props}
+      className={`family-shadow rounded-[24px] border border-[#efeeeb] bg-white dark:border-[#262523] dark:bg-[#161514] ${className}`}
     >
       {children}
     </div>
@@ -116,7 +122,7 @@ export function Avatar({
   return (
     <span
       title={name}
-      className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold ring-2 ring-white select-none dark:ring-slate-900 ${sizes[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold ring-2 ring-white select-none dark:ring-[#161514] ${sizes[size]} ${className}`}
       style={{ backgroundColor: color, color: readableText(color) }}
     >
       {initial}

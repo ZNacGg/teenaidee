@@ -31,7 +31,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-label={isDark ? "เปลี่ยนเป็นโหมดสว่าง" : "เปลี่ยนเป็นโหมดมืด"}
       title={isDark ? "โหมดสว่าง" : "โหมดมืด"}
-      className={`inline-flex size-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800 ${className}`}
+      className={`inline-flex size-9 items-center justify-center rounded-full text-[#474645] transition hover:bg-[#f6f4f0] hover:text-[#171717] active:scale-95 dark:text-[#a3a19d] dark:hover:bg-[#1e1d1b] dark:hover:text-[#f5f4f1] ${className}`}
     >
       {isDark === null ? (
         <span className="size-5" />
