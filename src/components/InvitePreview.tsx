@@ -12,12 +12,12 @@ import { formatThaiRange } from "@/lib/dates";
 import type { GroupPreview } from "@/lib/types";
 
 /** หน้าที่แสดงเมื่อผู้ใช้เปิดลิงก์เชิญแต่ยังไม่ได้เป็นสมาชิก */
-export function InvitePreview({ preview }: { preview: GroupPreview }) {
+export function InvitePreview({ preview, initialError = null }: { preview: GroupPreview; initialError?: string | null }) {
   const router = useRouter();
   const toast = useToast();
   const [joinCode, setJoinCode] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
 
   const join = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,7 +37,7 @@ export function InvitePreview({ preview }: { preview: GroupPreview }) {
   return (
     <div className="mx-auto max-w-md py-6">
       <Card className="p-6 sm:p-8">
-        <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white">
+        <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-[#ff5310] text-white">
           <Users className="size-6" />
         </span>
         <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">คุณได้รับคำเชิญเข้าร่วมกลุ่ม</p>

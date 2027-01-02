@@ -233,6 +233,7 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
     const res = await apiFetch<{ group: GroupDetail }>(`/api/groups/${groupId}`, { method: "PATCH", body });
     versionRef.current++;
     setDetail(res.group);
+    if (res.group.isLocked) setMode("group");
     toast.success(successMessage);
   };
 
@@ -251,16 +252,22 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
     toast.success(`ตั้ง ${changes.length} วันที่เหลือเป็น “ไม่ว่าง” แล้ว`);
   };
 
+  const inviteUrl = () => {
+    const base = `${window.location.origin}/groups/${groupId}`;
+    return detail.joinCode ? `${base}?code=${encodeURIComponent(detail.joinCode)}` : base;
+  };
+
   const copySummary = async () => {
-    const text = buildSummaryText(detail, stats, `${window.location.origin}/groups/${groupId}`);
+    const text = buildSummaryText(detail, stats, inviteUrl());
     if (await copyText(text)) toast.success("คัดลอกสรุปแล้ว — วางใน LINE / Discord ได้เลย");
     else toast.error("คัดลอกไม่สำเร็จ");
   };
 
   const shareInvite = async () => {
-    const url = `${window.location.origin}/groups/${groupId}`;
-    const codeLine = detail.joinCode ? `\nรหัสเข้าร่วม: ${detail.joinCode}` : "\n(ขอรหัสเข้าร่วมจากหัวหน้ากลุ่มนะ)";
-    const text = `มาลงวันว่าง “${detail.name}” กันใน ตี้ไหนดี: ${url}${codeLine}`;
+    const url = inviteUrl();
+    const text = detail.joinCode
+      ? `มาลงวันว่าง “${detail.name}” กันใน ตี้ไหนดี (กดลิงก์เข้าตี้ได้เลย): ${url}`
+      : `มาลงวันว่าง “${detail.name}” กันใน ตี้ไหนดี: ${url}\n(ขอรหัสเข้าร่วมจากหัวหน้ากลุ่มนะ)`;
     if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
       try {
         await navigator.share({ title: detail.name, text, url });
@@ -269,7 +276,12 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
         /* ผู้ใช้กดยกเลิก → fallback คัดลอก */
       }
     }
-    if (await copyText(text)) toast.success(detail.joinCode ? "คัดลอกลิงก์เชิญพร้อมรหัสแล้ว" : "คัดลอกลิงก์เชิญแล้ว อย่าลืมบอกรหัสเข้าร่วมให้เพื่อนด้วยนะ");
+    if (await copyText(text))
+      toast.success(
+        detail.joinCode
+          ? "คัดลอกลิงก์เชิญแล้ว — เพื่อนกดเข้าตี้ได้ทันทีไม่ต้องกรอกรหัส"
+          : "คัดลอกลิงก์เชิญแล้ว อย่าลืมบอกรหัสเข้าร่วมให้เพื่อนด้วยนะ",
+      );
     else toast.error("คัดลอกไม่สำเร็จ");
   };
 
@@ -445,10 +457,18 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
               </button>
               <button
                 type="button"
-                onClick={() => canEdit && setMode("mine")}
-                disabled={!canEdit}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition disabled:opacity-50 sm:flex-none ${
-                  mode === "mine" ? "bg-white shadow-sm dark:bg-slate-900" : "text-slate-500 dark:text-slate-400"
+                aria-disabled={!canEdit}
+                onClick={() => {
+                  if (!canEdit) {
+                    toast.info(isLeader ? "กลุ่มได้ปิดโหวตแล้ว กรุณาเปิดโหวตใหม่" : "กลุ่มได้ปิดโหวตแล้ว");
+                    return;
+                  }
+                  setMode("mine");
+                }}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition sm:flex-none ${
+                  !canEdit ? "opacity-50" : ""
+                } ${
+                  mode === "mine" && canEdit ? "bg-white shadow-sm dark:bg-slate-900" : "text-slate-500 dark:text-slate-400"
                 }`}
               >
                 <MousePointerClick className="size-4" /> ลงวันว่างของฉัน

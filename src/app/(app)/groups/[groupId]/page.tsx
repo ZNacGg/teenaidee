@@ -4,30 +4,64 @@ import { GroupPageClient } from "@/components/GroupPageClient";
 import { InvitePreview } from "@/components/InvitePreview";
 import { Skeleton } from "@/components/ui";
 import { getGroupDetail, getGroupPreview } from "@/lib/group-data";
+import { verifyJoinCode } from "@/lib/join-code";
+import { prisma } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = Promise<{ groupId: string }>;
+type SearchParams = Promise<{ code?: string | string[] }>;
 
-export default function GroupPage({ params }: { params: Params }) {
+export default function GroupPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
     <Suspense fallback={<GroupSkeleton />}>
-      <GroupContent params={params} />
+      <GroupContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function GroupContent({ params }: { params: Params }) {
-  const { groupId } = await params;
+async function GroupContent({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+  const [{ groupId }, sp] = await Promise.all([params, searchParams]);
+  const rawCode = Array.isArray(sp.code) ? sp.code[0] : sp.code;
+  const code = rawCode?.trim() || null;
+
   const user = await getCurrentUser();
-  if (!user) redirect(`/?next=${encodeURIComponent(`/groups/${groupId}`)}`);
+  if (!user) {
+    const nextPath = code ? `/groups/${groupId}?code=${encodeURIComponent(code)}` : `/groups/${groupId}`;
+    redirect(`/?next=${encodeURIComponent(nextPath)}`);
+  }
 
   const detail = await getGroupDetail(groupId, user.id);
-  if (!detail) {
-    const preview = await getGroupPreview(groupId);
-    if (!preview) notFound();
-    return <InvitePreview preview={preview} />;
+  if (detail) {
+    if (code) redirect(`/groups/${groupId}`);
+    return <GroupPageClient key={detail.id} initial={detail} currentUserId={user.id} />;
   }
-  return <GroupPageClient key={detail.id} initial={detail} currentUserId={user.id} />;
+
+  let inviteError: string | null = null;
+  if (code) {
+    if (!checkRateLimit(`join:${user.id}`, 10, 10 * 60_000)) {
+      inviteError = "ลองรหัสผิดบ่อยเกินไป กรุณารอประมาณ 10 นาทีแล้วลองใหม่";
+    } else {
+      const group = await prisma.group.findUnique({
+        where: { id: groupId },
+        select: { id: true, joinCodeHash: true },
+      });
+      if (!group) notFound();
+      if (await verifyJoinCode(code, group.joinCodeHash)) {
+        await prisma.groupMember.upsert({
+          where: { groupId_userId: { groupId, userId: user.id } },
+          create: { groupId, userId: user.id, role: "MEMBER" },
+          update: {},
+        });
+        redirect(`/groups/${groupId}`);
+      }
+      inviteError = "ลิงก์เชิญไม่ถูกต้องหรือรหัสเข้าร่วมถูกเปลี่ยนแล้ว กรุณากรอกรหัสใหม่";
+    }
+  }
+
+  const preview = await getGroupPreview(groupId);
+  if (!preview) notFound();
+  return <InvitePreview preview={preview} initialError={inviteError} />;
 }
 
 function GroupSkeleton() {
