@@ -29,6 +29,7 @@ import { EditGroupModal } from "./EditGroupModal";
 import { GroupStatusBadge } from "./GroupCard";
 import { MemberList } from "./MemberList";
 import { Button, Card, Spinner, StatusIcon } from "./ui";
+import { StickerBalloons } from "./ui/sticker-balloons";
 import { useToast } from "./ToastProvider";
 import { ApiClientError, apiFetch, copyText, errorMessage } from "@/lib/client-api";
 import { STATUS_META, nextStatus } from "@/lib/constants";
@@ -286,124 +287,143 @@ export function GroupPageClient({ initial, currentUserId }: { initial: GroupDeta
     <div className="space-y-6">
       {/* ---------- Header ---------- */}
       <Card className="overflow-hidden">
-        <div className="bg-gradient-to-br from-indigo-500/10 via-fuchsia-500/5 to-transparent p-5 sm:p-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <GroupStatusBadge confirmedDate={detail.confirmedDate} isLocked={detail.isLocked} />
+        <StickerBalloons
+          size={0.62}
+          speed={1.8}
+          rate={2.2}
+          spin={0.85}
+          parallax={0.8}
+          className="w-full"
+        >
+          <div className="bg-gradient-to-br from-indigo-500/10 via-fuchsia-500/5 to-transparent p-5 sm:p-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="min-w-0 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <GroupStatusBadge confirmedDate={detail.confirmedDate} isLocked={detail.isLocked} />
+                  {isLeader && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                      <Crown className="size-3.5" /> คุณคือหัวหน้ากลุ่ม
+                    </span>
+                  )}
+                </div>
+                <h1 className="text-2xl font-extrabold tracking-tight break-words [text-shadow:0_0_16px_#ffffff,0_0_6px_#ffffff] sm:text-3xl dark:[text-shadow:0_0_16px_#161514,0_0_6px_#161514]">
+                  {detail.name}
+                </h1>
+                {detail.description && (
+                  <p className="text-sm whitespace-pre-line text-slate-600 [text-shadow:0_0_12px_#ffffff] dark:text-slate-300 dark:[text-shadow:0_0_12px_#161514]">
+                    {detail.description}
+                  </p>
+                )}
+                <p className="flex items-center gap-1.5 text-sm text-slate-500 [text-shadow:0_0_12px_#ffffff] dark:text-slate-300 dark:[text-shadow:0_0_12px_#161514]">
+                  <CalendarRange className="size-4" /> {formatThaiRange(detail.dateRangeStart, detail.dateRangeEnd)} ·{" "}
+                  {allDates.length} วัน
+                </p>
+                {detail.joinCode ? (
+                  <div
+                    data-balloons-ignore
+                    className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-white/85 px-3 py-1.5 text-sm backdrop-blur dark:border-slate-700/80 dark:bg-slate-900/80"
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <KeyRound className="size-3.5" /> รหัสเข้ากลุ่ม:
+                    </span>
+                    <span className="font-mono text-sm font-bold tracking-wider text-slate-800 select-all dark:text-slate-100">
+                      {showJoinCode ? detail.joinCode : "•".repeat(Math.max(6, detail.joinCode.length))}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowJoinCode((v) => !v)}
+                      className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-medium text-slate-600 transition hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
+                      aria-label={showJoinCode ? "ซ่อนรหัสเข้ากลุ่ม" : "แสดงรหัสเข้ากลุ่ม"}
+                      title={showJoinCode ? "ซ่อนรหัส" : "แสดงรหัส"}
+                    >
+                      {showJoinCode ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                      <span>{showJoinCode ? "ซ่อน" : "แสดง"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={copyJoinCode}
+                      className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-medium text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/15"
+                      aria-label="คัดลอกรหัสเข้ากลุ่ม"
+                      title="คัดลอกรหัส"
+                    >
+                      <Copy className="size-3.5" />
+                      <span>คัดลอก</span>
+                    </button>
+                  </div>
+                ) : isLeader ? (
+                  <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                    <KeyRound className="size-3.5" />
+                    กลุ่มนี้สร้างก่อนเปิดใช้การแสดงรหัส — กด “แก้ไขกลุ่ม” เพื่อตั้งรหัสใหม่ให้แสดงที่นี่ได้
+                  </p>
+                ) : null}
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:justify-end">
+                <Button variant="secondary" size="sm" onClick={shareInvite}>
+                  <Share2 className="size-4" /> ชวนเพื่อน
+                </Button>
+                <Button variant="secondary" size="sm" onClick={copySummary}>
+                  <ClipboardCopy className="size-4" /> คัดลอกสรุป
+                </Button>
                 {isLeader && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
-                    <Crown className="size-3.5" /> คุณคือหัวหน้ากลุ่ม
-                  </span>
+                  <>
+                    <Button variant="secondary" size="sm" onClick={() => setDialog({ type: "edit" })}>
+                      <Pencil className="size-4" /> แก้ไขกลุ่ม
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() =>
+                        safePatch(
+                          { isLocked: !detail.isLocked },
+                          detail.isLocked ? "เปิดรับโหวตอีกครั้งแล้ว" : "ปิดรับโหวตแล้ว",
+                        )
+                      }
+                    >
+                      {detail.isLocked ? <LockOpen className="size-4" /> : <Lock className="size-4" />}
+                      {detail.isLocked ? "เปิดโหวต" : "ปิดโหวต"}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="col-span-2 !text-rose-600 hover:!bg-rose-50 sm:col-span-1 dark:!text-rose-400 dark:hover:!bg-rose-500/10"
+                      onClick={() => setDialog({ type: "delete" })}
+                    >
+                      <Trash2 className="size-4" /> ลบกลุ่ม
+                    </Button>
+                  </>
                 )}
               </div>
-              <h1 className="text-2xl font-extrabold tracking-tight break-words sm:text-3xl">{detail.name}</h1>
-              {detail.description && (
-                <p className="text-sm whitespace-pre-line text-slate-600 dark:text-slate-400">{detail.description}</p>
-              )}
-              <p className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-                <CalendarRange className="size-4" /> {formatThaiRange(detail.dateRangeStart, detail.dateRangeEnd)} ·{" "}
-                {allDates.length} วัน
-              </p>
-              {detail.joinCode ? (
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-sm backdrop-blur dark:border-slate-700/80 dark:bg-slate-900/70">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                    <KeyRound className="size-3.5" /> รหัสเข้ากลุ่ม:
-                  </span>
-                  <span className="font-mono text-sm font-bold tracking-wider text-slate-800 select-all dark:text-slate-100">
-                    {showJoinCode ? detail.joinCode : "•".repeat(Math.max(6, detail.joinCode.length))}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowJoinCode((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-medium text-slate-600 transition hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
-                    aria-label={showJoinCode ? "ซ่อนรหัสเข้ากลุ่ม" : "แสดงรหัสเข้ากลุ่ม"}
-                    title={showJoinCode ? "ซ่อนรหัส" : "แสดงรหัส"}
-                  >
-                    {showJoinCode ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-                    <span>{showJoinCode ? "ซ่อน" : "แสดง"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={copyJoinCode}
-                    className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-medium text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/15"
-                    aria-label="คัดลอกรหัสเข้ากลุ่ม"
-                    title="คัดลอกรหัส"
-                  >
-                    <Copy className="size-3.5" />
-                    <span>คัดลอก</span>
-                  </button>
-                </div>
-              ) : isLeader ? (
-                <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                  <KeyRound className="size-3.5" />
-                  กลุ่มนี้สร้างก่อนเปิดใช้การแสดงรหัส — กด “แก้ไขกลุ่ม” เพื่อตั้งรหัสใหม่ให้แสดงที่นี่ได้
-                </p>
-              ) : null}
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:justify-end">
-              <Button variant="secondary" size="sm" onClick={shareInvite}>
-                <Share2 className="size-4" /> ชวนเพื่อน
-              </Button>
-              <Button variant="secondary" size="sm" onClick={copySummary}>
-                <ClipboardCopy className="size-4" /> คัดลอกสรุป
-              </Button>
-              {isLeader && (
-                <>
-                  <Button variant="secondary" size="sm" onClick={() => setDialog({ type: "edit" })}>
-                    <Pencil className="size-4" /> แก้ไขกลุ่ม
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() =>
-                      safePatch(
-                        { isLocked: !detail.isLocked },
-                        detail.isLocked ? "เปิดรับโหวตอีกครั้งแล้ว" : "ปิดรับโหวตแล้ว",
-                      )
-                    }
-                  >
-                    {detail.isLocked ? <LockOpen className="size-4" /> : <Lock className="size-4" />}
-                    {detail.isLocked ? "เปิดโหวต" : "ปิดโหวต"}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="col-span-2 !text-rose-600 hover:!bg-rose-50 sm:col-span-1 dark:!text-rose-400 dark:hover:!bg-rose-500/10"
-                    onClick={() => setDialog({ type: "delete" })}
-                  >
-                    <Trash2 className="size-4" /> ลบกลุ่ม
-                  </Button>
-                </>
-              )}
-            </div>
-          </div>
 
-          {detail.confirmedDate && (
-            <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-emerald-600 p-4 text-white shadow-lg shadow-emerald-600/20 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
-                <CalendarCheck2 className="size-8 shrink-0" />
-                <div>
-                  <p className="text-xs font-medium text-emerald-100">วันนัดที่ยืนยันแล้ว</p>
-                  <p className="text-lg font-bold">
-                    {formatThaiDate(detail.confirmedDate, { weekday: "long", month: "long", year: true })}
-                  </p>
-                  <p className="text-xs text-emerald-100">
-                    ว่าง {stats.get(detail.confirmedDate)?.available.length ?? 0}/{detail.members.length} คน
-                  </p>
-                </div>
-              </div>
-              <Button
-                size="sm"
-                variant="secondary"
-                className="!border-white/30 !bg-white/15 !text-white hover:!bg-white/25"
-                onClick={() => setSelectedDate(detail.confirmedDate)}
+            {detail.confirmedDate && (
+              <div
+                data-balloons-ignore
+                className="mt-5 flex flex-col gap-3 rounded-2xl bg-emerald-600 p-4 text-white shadow-lg shadow-emerald-600/20 sm:flex-row sm:items-center sm:justify-between"
               >
-                ดูรายชื่อ
-              </Button>
-            </div>
-          )}
-        </div>
+                <div className="flex items-center gap-3">
+                  <CalendarCheck2 className="size-8 shrink-0" />
+                  <div>
+                    <p className="text-xs font-medium text-emerald-100">วันนัดที่ยืนยันแล้ว</p>
+                    <p className="text-lg font-bold">
+                      {formatThaiDate(detail.confirmedDate, { weekday: "long", month: "long", year: true })}
+                    </p>
+                    <p className="text-xs text-emerald-100">
+                      ว่าง {stats.get(detail.confirmedDate)?.available.length ?? 0}/{detail.members.length} คน
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="!border-white/30 !bg-white/15 !text-white hover:!bg-white/25"
+                  onClick={() => setSelectedDate(detail.confirmedDate)}
+                >
+                  ดูรายชื่อ
+                </Button>
+              </div>
+            )}
+          </div>
+        </StickerBalloons>
       </Card>
 
       {/* ---------- Top 3 ---------- */}
